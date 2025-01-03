@@ -8,8 +8,6 @@ services:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
-    volumes:
-      - ${CONFIG_DIR}/prowlarr:/config
     ports:
       - "${PROWLARR_PORT}:9696"
     restart: unless-stopped
@@ -22,7 +20,6 @@ services:
       - PGID=${PGID}
       - TZ=${TZ}
     volumes:
-      - ${CONFIG_DIR}/radarr:/config
       - ${MOVIES_DIR}:/movies
       - ${DOWNLOADS_DIR}:/downloads
     ports:
@@ -39,12 +36,26 @@ services:
       - PGID=${PGID}
       - TZ=${TZ}
     volumes:
-      - ${CONFIG_DIR}/jellyfin:/config
       - ${MOVIES_DIR}:/movies:ro
       - ${SERIES_DIR}:/series:ro
     ports:
       - "${JELLYFIN_HTTP_PORT}:8096"
     restart: unless-stopped
+
+  blocky:
+    image: spx01/blocky
+    container_name: blocky
+    restart: unless-stopped
+    hostname: blocky
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "4000:4000/tcp"
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${CONFIG_DIR}/blocky/config.yaml:/app/config.yml
 
 volumes:
   config:

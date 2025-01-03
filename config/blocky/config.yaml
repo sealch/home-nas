@@ -1,0 +1,17 @@
+upstream:
+  default:
+    - 9.9.9.9
+    - 149.112.112.112 # Secondary Quad9 DNS
+
+blocking:
+  denylists:
+    ads:
+      - https://s3.amazonaws.com/lists.disconnect.me/simple_ad.txt
+      - https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
+
+ports:
+  dns: 53
+  http: 4000
+
+clientLookup:
+  upstream: 9.9.9.9

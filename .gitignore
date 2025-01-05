@@ -11,3 +11,4 @@ terraform.tfvars
 # Media files
 data/
 downloads/
+media/

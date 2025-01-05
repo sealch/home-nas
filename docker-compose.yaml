@@ -8,6 +8,8 @@ services:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
+    volumes:
+      - ${DATA_DIR}/prowlarr:/config
     ports:
       - "${PROWLARR_PORT}:9696"
     restart: unless-stopped
@@ -20,6 +22,7 @@ services:
       - PGID=${PGID}
       - TZ=${TZ}
     volumes:
+      - ${DATA_DIR}/radarr:/config
       - ${MOVIES_DIR}:/movies
       - ${DOWNLOADS_DIR}:/downloads
     ports:
@@ -36,6 +39,7 @@ services:
       - PGID=${PGID}
       - TZ=${TZ}
     volumes:
+      - ${DATA_DIR}/jellyfin:/config
       - ${MOVIES_DIR}:/movies:ro
       - ${SERIES_DIR}:/series:ro
     ports:

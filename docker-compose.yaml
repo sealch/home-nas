@@ -1,6 +1,7 @@
-version: "3.8"
+version: '3.8'
 
 services:
+  # Indexer manager/proxy for torrent trackers
   prowlarr:
     image: linuxserver/prowlarr:latest
     container_name: prowlarr
@@ -11,9 +12,10 @@ services:
     volumes:
       - ${DATA_DIR}/prowlarr:/config
     ports:
-      - "${PROWLARR_PORT}:9696"
+      - '${PROWLARR_PORT}:9696'
     restart: unless-stopped
 
+  # Radarr is a movie manager and downloader
   radarr:
     image: linuxserver/radarr:latest
     container_name: radarr
@@ -23,14 +25,43 @@ services:
       - TZ=${TZ}
     volumes:
       - ${DATA_DIR}/radarr:/config
-      - ${MOVIES_DIR}:/movies
-      - ${DOWNLOADS_DIR}:/downloads
+      - ${MEDIA_VOLUME}:/media
     ports:
-      - "${RADARR_PORT}:7878"
+      - '${RADARR_PORT}:7878'
     restart: unless-stopped
     depends_on:
       - prowlarr
 
+  # Sonarr is a TV series manager and downloader
+  sonarr:
+    container_name: sonarr
+    image: linuxserver/sonarr:latest
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ${DATA_DIR}/sonarr:/config
+      - ${MEDIA_VOLUME}:/media
+    ports:
+      - 8989:8989
+
+  # A torrent client for downloading media
+  transmission:
+    container_name: transmission
+    image: linuxserver/transmission:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TRANSMISSION_WEB_HOME: /web
+    ports:
+      - 9091:9091
+      - 51413:51413
+      - 51413:51413/udp
+    volumes:
+      - ${DATA_DIR}/transmission/config:/config
+      - ${DATA_DIR}/transmission/web:/web # Transmissinic UI
+      - ${MEDIA_VOLUME}/downloads:/downloads
+
+  # Personal media server with movies and tv-series
   jellyfin:
     image: linuxserver/jellyfin:latest
     container_name: jellyfin
@@ -40,10 +71,9 @@ services:
       - TZ=${TZ}
     volumes:
       - ${DATA_DIR}/jellyfin:/config
-      - ${MOVIES_DIR}:/movies:ro
-      - ${SERIES_DIR}:/series:ro
+      - ${MEDIA_VOLUME}/data:/media
     ports:
-      - "${JELLYFIN_HTTP_PORT}:8096"
+      - '${JELLYFIN_HTTP_PORT}:8096'
     restart: unless-stopped
 
   blocky:
@@ -52,19 +82,54 @@ services:
     restart: unless-stopped
     hostname: blocky
     ports:
-      - "53:53/tcp"
-      - "53:53/udp"
-      - "4000:4000/tcp"
+      - '53:53/tcp'
+      - '53:53/udp'
+      - '4000:4000/tcp'
     environment:
       - TZ=${TZ}
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ${CONFIG_DIR}/blocky/config.yaml:/app/config.yml
 
+  # Cleaning up (un)watched media
+  maintainerr:
+    container_name: maintainerr
+    image: ghcr.io/jorenn92/maintainerr:latest
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ${DATA_DIR}/maintainerr:/opt/data
+    ports:
+      - 6246:6246
+
+  # Automatically clean up unwanted, stalled, and malicious downloads from *arr applications.
+  cleanuparr:
+    image: ghcr.io/cleanuparr/cleanuparr:latest
+    container_name: cleanuparr
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ${DATA_DIR}/cleanuparr:/config
+      - ${MEDIA_VOLUME}/downloads:/downloads # for monitoring orphaned downloads
+    ports:
+      - 11011:11011
+
+  # Portainer is a web interface for managing Docker containers
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: portainer
+    restart: unless-stopped
+    ports:
+      - '9000:9000'
+      - '9443:9443'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${DATA_DIR}/portainer:/data
+
 volumes:
   config:
   downloads:
-  movies:
+  media:
 
 networks:
   default:

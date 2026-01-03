@@ -91,41 +91,6 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - ${CONFIG_DIR}/blocky/config.yaml:/app/config.yml
 
-  # Cleaning up (un)watched media
-  maintainerr:
-    container_name: maintainerr
-    image: ghcr.io/jorenn92/maintainerr:latest
-    restart: unless-stopped
-    env_file: .env
-    volumes:
-      - ${DATA_DIR}/maintainerr:/opt/data
-    ports:
-      - 6246:6246
-
-  # Automatically clean up unwanted, stalled, and malicious downloads from *arr applications.
-  cleanuparr:
-    image: ghcr.io/cleanuparr/cleanuparr:latest
-    container_name: cleanuparr
-    restart: unless-stopped
-    env_file: .env
-    volumes:
-      - ${DATA_DIR}/cleanuparr:/config
-      - ${MEDIA_VOLUME}/downloads:/downloads # for monitoring orphaned downloads
-    ports:
-      - 11011:11011
-
-  # Portainer is a web interface for managing Docker containers
-  portainer:
-    image: portainer/portainer-ce:lts
-    container_name: portainer
-    restart: unless-stopped
-    ports:
-      - '9000:9000'
-      - '9443:9443'
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ${DATA_DIR}/portainer:/data
-
 volumes:
   config:
   downloads:

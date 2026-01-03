@@ -16,9 +16,6 @@ This repository contains a Docker Compose-based home NAS media server stack. It 
 | **Transmission** | Torrent client for downloading media | 9091, 51413 | linuxserver/transmission |
 | **Jellyfin** | Personal media server (streaming) | 8096 | linuxserver/jellyfin |
 | **Blocky** | DNS-level ad blocking | 53, 4000 | spx01/blocky |
-| **Maintainerr** | Automated media cleanup (watched/unwatched) | 6246 | ghcr.io/jorenn92/maintainerr |
-| **Cleanuparr** | Cleanup of stalled/malicious downloads | 11011 | ghcr.io/cleanuparr/cleanuparr |
-| **Portainer** | Docker container management UI | 9000, 9443 | portainer/portainer-ce |
 
 ### Service Dependencies
 
@@ -29,8 +26,6 @@ Radarr ← → Transmission (downloads)
 Sonarr ← → Transmission
     ↓
 Jellyfin (streaming)
-    ↓
-Maintainerr/Cleanuparr (cleanup)
 ```
 
 ### Network
@@ -43,6 +38,7 @@ All services run on a shared Docker bridge network named `mediastack`.
 home-nas/
 ├── CLAUDE.md              # This file - AI assistant guide
 ├── docker-compose.yaml    # Main service definitions
+├── setup.sh               # Automated setup script
 ├── .env.example           # Example environment configuration
 ├── .env                   # Actual environment (gitignored)
 ├── .gitignore             # Git ignore rules
@@ -54,18 +50,37 @@ home-nas/
 │   ├── radarr/
 │   ├── sonarr/
 │   ├── jellyfin/
-│   ├── transmission/
-│   ├── maintainerr/
-│   ├── cleanuparr/
-│   └── portainer/
+│   └── transmission/
+│       ├── config/
+│       └── web/           # Transmissionic UI
 └── media/                 # Media storage (gitignored)
     ├── downloads/         # Active downloads
     └── data/              # Organized media library
+        ├── movies/
+        └── tv/
 ```
+
+## Quick Start
+
+Run the automated setup script:
+
+```bash
+git clone <repo-url> home-nas
+cd home-nas
+./setup.sh
+```
+
+The setup script will:
+1. Check for Docker and Docker Compose
+2. Create `.env` from `.env.example` (if not exists)
+3. Create all required directories
+4. Download and install Transmissionic web UI
+5. Validate the Docker Compose configuration
+6. Start all services
 
 ## Environment Configuration
 
-Copy `.env.example` to `.env` and configure:
+Copy `.env.example` to `.env` and configure (or let `setup.sh` do it):
 
 ```bash
 cp .env.example .env
@@ -158,8 +173,8 @@ service-name:
 
 - `.env` file contains sensitive configuration and is gitignored
 - Blocky provides DNS-level ad blocking using Quad9 (9.9.9.9)
-- Portainer has access to Docker socket - restrict access in production
 - Consider using a reverse proxy (Traefik, Caddy) for external access
+- Services are exposed on host ports - use firewall rules in production
 
 ## AI Assistant Guidelines
 
